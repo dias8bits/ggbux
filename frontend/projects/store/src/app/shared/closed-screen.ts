@@ -12,6 +12,9 @@ const saoPauloTime = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_P
         <h2>{{ title() }}</h2>
         <p>{{ message() }}</p>
       } @else {
+        @if (message()) {
+          <p>{{ message() }}</p>
+        }
         <time [attr.datetime]="iso()">{{ now() }}</time>
       }
       <button type="button" class="secondary" (click)="retry.emit()">Atualizar</button>

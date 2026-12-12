@@ -29,16 +29,24 @@ export class Auth {
 
   login(username: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>('/api/admin/login', { username, password }).pipe(
-      tap((session) => {
-        this.session.set(session);
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-      }),
+      tap((session) => this.store(session)),
     );
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<LoginResponse> {
+    return this.http
+      .put<LoginResponse>('/api/admin/password', { currentPassword, newPassword })
+      .pipe(tap((session) => this.store(session)));
   }
 
   logout(reason?: 'expired'): void {
     this.clear();
     this.router.navigate(['/login'], reason ? { queryParams: { motivo: reason } } : {});
+  }
+
+  private store(session: LoginResponse): void {
+    this.session.set(session);
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   }
 
   private clear(): void {

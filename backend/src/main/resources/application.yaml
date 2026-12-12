@@ -43,3 +43,5 @@ app:
   expiration:
     interval: 60s
     grace: 60s
+  reconciliation:
+    interval: 2m

@@ -16,5 +16,6 @@ public record AdminOrderGetResponse(
         Instant createdAt,
         Instant expiresAt,
         Instant paidAt,
-        Instant deliveredAt) {
+        Instant deliveredAt,
+        String orderUrl) {
 }

@@ -1,5 +1,6 @@
 package com.dominio.controller.admin;
 
+import com.dominio.config.AppProperties;
 import com.dominio.domain.order.OrderStatus;
 import com.dominio.dto.response.AdminOrderGetResponse;
 import com.dominio.dto.response.PageResponse;
@@ -23,16 +24,17 @@ public class AdminOrderController {
 
     private final AdminOrderService orderService;
     private final OrderMapper mapper;
+    private final AppProperties properties;
 
     @GetMapping
     public ResponseEntity<PageResponse<AdminOrderGetResponse>> findAll(@RequestParam(required = false) OrderStatus status,
                                                                        @RequestParam(defaultValue = "0") int page) {
-        var orders = orderService.findAll(status, page).map(mapper::toAdminOrderGetResponse);
+        var orders = orderService.findAll(status, page).map(order -> mapper.toAdminOrderGetResponse(order, properties.storeOrigin()));
         return ResponseEntity.ok(PageResponse.of(orders));
     }
 
     @PatchMapping("/{id}/delivered")
     public ResponseEntity<AdminOrderGetResponse> markDelivered(@PathVariable UUID id) {
-        return ResponseEntity.ok(mapper.toAdminOrderGetResponse(orderService.markDelivered(id)));
+        return ResponseEntity.ok(mapper.toAdminOrderGetResponse(orderService.markDelivered(id), properties.storeOrigin()));
     }
 }

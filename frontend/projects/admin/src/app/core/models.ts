@@ -30,6 +30,7 @@ export interface AdminOrder {
   expiresAt: string;
   paidAt: string | null;
   deliveredAt: string | null;
+  orderUrl: string;
 }
 
 export interface Page<T> {

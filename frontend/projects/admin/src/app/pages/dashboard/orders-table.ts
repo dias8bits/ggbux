@@ -25,13 +25,14 @@ import { DeliveryState } from './delivery-state';
         <table>
           <thead>
             <tr>
-              <th>Nick</th>
+              <th>User in game</th>
               <th>Status</th>
               <th class="num">Qtd.</th>
               <th class="num">Valor</th>
               <th>Data</th>
               <th>Discord</th>
               <th>E-mail</th>
+              <th><span class="sr-only">Página do pedido</span></th>
               <th><span class="sr-only">Ação</span></th>
             </tr>
           </thead>
@@ -45,6 +46,7 @@ import { DeliveryState } from './delivery-state';
                 <td>{{ order.createdAt | date: 'dd/MM HH:mm' }}</td>
                 <td class="clip" [title]="order.discord">{{ order.discord }}</td>
                 <td class="clip" [title]="order.email">{{ order.email }}</td>
+                <td><a [href]="order.orderUrl" target="_blank" rel="noopener">Abrir</a></td>
                 <td>
                   @if (order.status === 'PAID') {
                     <app-deliver-action [compact]="true" [order]="order" [state]="state()" (deliver)="deliver.emit($event)" (undo)="undo.emit($event)" />
@@ -53,7 +55,7 @@ import { DeliveryState } from './delivery-state';
               </tr>
             } @empty {
               <tr>
-                <td colspan="8" class="muted">{{ status() ? 'Nenhum pedido com o status ' + labels[status()!] + '.' : 'Nenhum pedido ainda.' }}</td>
+                <td colspan="9" class="muted">{{ status() ? 'Nenhum pedido com o status ' + labels[status()!] + '.' : 'Nenhum pedido ainda.' }}</td>
               </tr>
             }
           </tbody>
@@ -129,6 +131,10 @@ import { DeliveryState } from './delivery-state';
     .status.act {
       background: var(--black);
       color: var(--white);
+    }
+    td a {
+      color: var(--black);
+      font-weight: 600;
     }
   `,
 })

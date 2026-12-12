@@ -8,6 +8,7 @@ import { AdminOrder, OrderStatus, Page, Settings, Summary } from '../../core/mod
 import { DeliveryQueue } from './delivery-queue';
 import { DeliveryState } from './delivery-state';
 import { OrdersTable } from './orders-table';
+import { PasswordForm } from './password-form';
 import { SettingsForm } from './settings-form';
 import { SummaryCards } from './summary-cards';
 
@@ -18,7 +19,7 @@ const SOUND_KEY = 'admin.sound';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [DeliveryQueue, OrdersTable, SettingsForm, SummaryCards],
+  imports: [DeliveryQueue, OrdersTable, PasswordForm, SettingsForm, SummaryCards],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.css',
 })

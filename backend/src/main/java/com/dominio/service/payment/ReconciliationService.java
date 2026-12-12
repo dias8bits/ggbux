@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -20,13 +21,14 @@ public class ReconciliationService {
     private final PixGateway pixGateway;
 
     @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(fixedDelayString = "${app.reconciliation.interval}", initialDelayString = "${app.reconciliation.interval}")
     public void reconcile() {
         var pending = orderRepository.findByStatus(OrderStatus.PENDING);
         if (pending.isEmpty()) {
             return;
         }
 
-        log.info("reconciling {} pending orders", pending.size());
+        log.debug("reconciling {} pending orders", pending.size());
         for (var order : pending) {
             if (order.getStripePaymentIntentId() == null) {
                 continue;

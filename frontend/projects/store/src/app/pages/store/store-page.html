@@ -16,11 +16,10 @@
       @if (pendingOrder(); as pending) {
         <app-pending-banner [order]="pending" />
       }
-      <app-closed-screen (retry)="load()" />
+      <app-closed-screen [message]="store()?.closedMessage" (retry)="load()" />
     }
     @case ('offline') {
-      <app-closed-screen title="Sem conexão" message="Não conseguimos falar com a loja. Confira sua internet e tente de novo."
-                         (retry)="load()" />
+      <app-closed-screen title="Sem conexão" [message]="offlineMessage()" (retry)="load()" />
     }
     @case ('open') {
       @if (store(); as store) {

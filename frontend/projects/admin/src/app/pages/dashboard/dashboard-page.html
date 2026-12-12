@@ -75,5 +75,10 @@
       }
       <app-settings-form [settings]="settings" [saving]="saving()" (save)="saveSettings($event)" />
     </details>
+
+    <details class="settings">
+      <summary>Senha do admin</summary>
+      <app-password-form />
+    </details>
   }
 </main>

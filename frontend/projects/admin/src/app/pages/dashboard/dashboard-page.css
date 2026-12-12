@@ -120,7 +120,8 @@
   border-bottom: 2px solid var(--black);
 }
 
-.settings app-settings-form {
+.settings app-settings-form,
+.settings app-password-form {
   display: block;
   padding: 16px;
 }

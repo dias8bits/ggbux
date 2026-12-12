@@ -1,2 +1,3 @@
 .env
 deploy/prod.env
+deploy/backups/

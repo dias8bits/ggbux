@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -26,6 +27,8 @@ type State = 'loading' | 'closed' | 'offline' | 'open';
 type Field = 'quantity' | 'email' | 'discord' | 'gameNick';
 
 const LEGACY_BUYER_KEY = 'coinshop:buyer';
+const OFFLINE_RETRY_MS = 15000;
+const CLOSED_RETRY_MS = 60000;
 const FIELDS: Field[] = ['quantity', 'email', 'discord', 'gameNick'];
 
 @Component({
@@ -40,6 +43,7 @@ export class StorePage {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly injector = inject(Injector);
   private readonly errorBox = viewChild<ElementRef<HTMLElement>>('errorBox');
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly state = signal<State>('loading');
   protected readonly store = signal<StoreInfo | null>(null);
@@ -48,6 +52,7 @@ export class StorePage {
   protected readonly notice = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
   protected readonly pendingOrder = signal<Order | null>(null);
+  protected readonly offlineMessage = signal('');
 
   protected readonly form = this.fb.group({
     quantity: [0, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
@@ -85,19 +90,38 @@ export class StorePage {
     try {
       localStorage.removeItem(LEGACY_BUYER_KEY);
     } catch {}
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.retryTimer));
     this.load();
     this.checkPendingOrder();
   }
 
-  protected load(): void {
-    this.state.set('loading');
+  protected load(background = false): void {
+    clearTimeout(this.retryTimer);
+    if (!background) {
+      this.state.set('loading');
+    }
     this.api
       .getStore()
       .pipe(retry({ count: 1, delay: () => timer(800) }))
       .subscribe({
-        next: (store) => this.applyStore(store),
-        error: () => this.showUnavailable(),
+        next: (store) => {
+          this.applyStore(store);
+          this.scheduleRetry();
+        },
+        error: () => {
+          this.showUnavailable();
+          this.scheduleRetry();
+        },
       });
+  }
+
+  private scheduleRetry(): void {
+    const state = this.state();
+    if (state === 'open') {
+      return;
+    }
+    const delay = state === 'offline' ? OFFLINE_RETRY_MS : CLOSED_RETRY_MS;
+    this.retryTimer = setTimeout(() => this.load(true), delay);
   }
 
   protected invalid(name: Field): boolean {
@@ -215,11 +239,13 @@ export class StorePage {
   }
 
   private showUnavailable(): void {
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      this.state.set('offline');
-      return;
-    }
-    this.state.set('closed');
+    const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+    this.offlineMessage.set(
+      offline
+        ? 'Você está sem internet. Assim que a conexão voltar, a loja aparece aqui.'
+        : 'Não conseguimos falar com a loja agora. Vamos tentar de novo em instantes.',
+    );
+    this.state.set('offline');
   }
 
   private handleError(response: HttpErrorResponse): void {
@@ -230,8 +256,12 @@ export class StorePage {
       this.showError('Sem conexão com a internet. Seus dados continuam aqui, tente de novo quando a conexão voltar.');
       return;
     }
-    if (response.status === 0 || problem?.code === 'STORE_CLOSED') {
-      this.state.set('closed');
+    if (response.status === 0) {
+      this.showError('Não conseguimos falar com a loja. Seus dados continuam aqui, tente de novo em instantes.');
+      return;
+    }
+    if (problem?.code === 'STORE_CLOSED') {
+      this.load(true);
       return;
     }
     if (problem?.errors) {
