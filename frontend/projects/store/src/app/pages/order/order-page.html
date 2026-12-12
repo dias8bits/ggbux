@@ -1,0 +1,68 @@
+<main class="page">
+  <app-brand />
+
+  @if (notFound()) {
+    <p class="alert">Pedido não encontrado.</p>
+    <a routerLink="/">Voltar para a loja</a>
+  } @else if (order(); as order) {
+    <section class="summary">
+      <span>{{ order.quantity }} moedas</span>
+      <strong>{{ order.amountCents | brl }}</strong>
+    </section>
+
+    @switch (order.status) {
+      @case ('PENDING') {
+        <section class="pix">
+          <h2>Pague com Pix</h2>
+          @if (order.pixQrImageUrl) {
+            <img class="qr" [src]="order.pixQrImageUrl" alt="QR code Pix" />
+          }
+
+          @if (remaining() > 0) {
+            <p class="countdown">Expira em <strong>{{ countdown() }}</strong></p>
+          } @else {
+            <p class="countdown">Tempo esgotado, aguardando confirmação…</p>
+          }
+
+          @if (order.pixCopyPaste) {
+            <label for="pix-code">Pix copia e cola</label>
+            <textarea id="pix-code" readonly rows="4">{{ order.pixCopyPaste }}</textarea>
+            <button type="button" (click)="copy(order.pixCopyPaste)">
+              {{ copied() ? 'Copiado!' : 'Copiar código' }}
+            </button>
+          }
+
+          @if (order.pixHostedInstructionsUrl) {
+            <a class="instructions" [href]="order.pixHostedInstructionsUrl" target="_blank" rel="noopener">
+              Ver instruções de pagamento
+            </a>
+          }
+          <p class="muted waiting">Esta página atualiza sozinha quando o pagamento for confirmado.</p>
+        </section>
+      }
+      @case ('EXPIRED') {
+        <section class="result">
+          <h2>Pix expirado</h2>
+          <p>O tempo para pagamento acabou. Faça um novo pedido se ainda quiser comprar.</p>
+          <a routerLink="/">Voltar para a loja</a>
+        </section>
+      }
+      @case ('NEEDS_REFUND') {
+        <section class="result">
+          <h2>Pagamento recebido</h2>
+          <p>Não conseguimos concluir este pedido. Vamos entrar em contato para fazer o reembolso.</p>
+        </section>
+      }
+      @default {
+        <section class="result">
+          <h2>Pagamento confirmado</h2>
+          <p>
+            {{ order.status === 'DELIVERED' ? 'Suas moedas já foram entregues.' : 'Suas moedas serão entregues em breve no seu nick.' }}
+          </p>
+        </section>
+      }
+    }
+  } @else {
+    <p class="muted">Carregando pedido…</p>
+  }
+</main>

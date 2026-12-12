@@ -1,0 +1,75 @@
+<main class="page">
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted loading">Carregando…</p>
+    }
+    @case ('closed') {
+      <app-closed-screen [message]="closedMessage()" />
+    }
+    @case ('open') {
+      @if (store(); as store) {
+        <app-brand />
+
+        <section class="stats">
+          <div>
+            <span class="label">Disponível</span>
+            <strong>{{ store.stock }}</strong>
+          </div>
+          <div>
+            <span class="label">Preço por unidade</span>
+            <strong>{{ store.priceCentsPerUnit | brl }}</strong>
+          </div>
+        </section>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          @if (error()) {
+            <p class="alert" role="alert">{{ error() }}</p>
+          }
+
+          <div class="field">
+            <label for="quantity">Quantidade</label>
+            <input id="quantity" type="number" inputmode="numeric" formControlName="quantity"
+                   [min]="store.minQuantity" [max]="store.maxQuantity" />
+            <p class="field-error muted">Mínimo {{ store.minQuantity }}, máximo {{ store.maxQuantity }}</p>
+            @if (invalid('quantity')) {
+              <p class="field-error">Quantidade fora dos limites ou do estoque.</p>
+            }
+          </div>
+
+          <div class="total">
+            <span>Total</span>
+            <strong>{{ total() | brl }}</strong>
+          </div>
+
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" autocomplete="email" formControlName="email" />
+            @if (invalid('email') || fieldErrors()['email']) {
+              <p class="field-error">{{ fieldErrors()['email'] ?? 'Informe um e-mail válido.' }}</p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="discord">Usuário do Discord</label>
+            <input id="discord" type="text" autocomplete="off" formControlName="discord" />
+            @if (invalid('discord') || fieldErrors()['discord']) {
+              <p class="field-error">{{ fieldErrors()['discord'] ?? 'Use 2 a 32 letras, números, _ ou .' }}</p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="gameNick">Nick no jogo</label>
+            <input id="gameNick" type="text" autocomplete="off" formControlName="gameNick" />
+            @if (invalid('gameNick') || fieldErrors()['gameNick']) {
+              <p class="field-error">{{ fieldErrors()['gameNick'] ?? 'Use 2 a 32 caracteres.' }}</p>
+            }
+          </div>
+
+          <button type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Gerando Pix…' : 'Pagar com Pix' }}
+          </button>
+        </form>
+      }
+    }
+  }
+</main>
