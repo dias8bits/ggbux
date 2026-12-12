@@ -1,0 +1,22 @@
+{
+  "id": "{{eventId}}",
+  "object": "event",
+  "api_version": "{{apiVersion}}",
+  "created": 1765000000,
+  "type": "{{type}}",
+  "livemode": false,
+  "pending_webhooks": 1,
+  "data": {
+    "object": {
+      "id": "{{paymentIntentId}}",
+      "object": "payment_intent",
+      "amount": {{amount}},
+      "amount_received": {{amount}},
+      "currency": "brl",
+      "status": "succeeded",
+      "metadata": {
+        "orderId": "{{orderId}}"
+      }
+    }
+  }
+}

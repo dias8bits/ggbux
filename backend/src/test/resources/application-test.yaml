@@ -1,0 +1,17 @@
+app:
+  admin:
+    username: admin
+    password-hash: $2a$14$7v7Hhq8e6/OfU42wRJTiVu4QmSTYBYUoFRxHEdakpwrq1bliXqtle
+  jwt:
+    secret: test-only-jwt-secret-0123456789abcdef
+  payment:
+    gateway: stripe
+  stripe:
+    secret-key: sk_test_dummy
+    webhook-secret: whsec_test_secret
+  expiration:
+    interval: 1h
+
+logging:
+  level:
+    com.dominio: info
