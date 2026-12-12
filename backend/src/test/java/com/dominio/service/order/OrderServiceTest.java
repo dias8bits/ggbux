@@ -56,8 +56,8 @@ class OrderServiceTest {
                 new AppProperties.Limits(1, 3),
                 new AppProperties.Expiration(Duration.ofSeconds(60), Duration.ofSeconds(60)));
         orderService = new OrderService(orderRepository, settingsRepository, properties, Clock.fixed(NOW, ZoneOffset.UTC));
-        settings = StoreSettings.builder().id((short) 1).open(true).stock(100).priceCentsPerUnit(50)
-                .minQuantity(10).maxQuantity(50).closedMessage("fechado").build();
+        settings = StoreSettings.builder().id((short) 1).open(true).stock(100).priceCentsPerThousand(50_000)
+                .minQuantity(10).closedMessage("fechado").build();
     }
 
     @Test
@@ -75,6 +75,17 @@ class OrderServiceTest {
     }
 
     @Test
+    void reserve_roundsPricePerThousandUp() {
+        settings.setPriceCentsPerThousand(3200);
+        settings.setStock(2000);
+        when(settingsRepository.lock()).thenReturn(settings);
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThat(orderService.reserve(request(500, "a@b.com"), "1.1.1.1").getAmountCents()).isEqualTo(1600);
+        assertThat(orderService.reserve(request(501, "b@b.com"), "1.1.1.1").getAmountCents()).isEqualTo(1604);
+    }
+
+    @Test
     void reserve_throwsWhenStoreIsClosed() {
         settings.setOpen(false);
         when(settingsRepository.lock()).thenReturn(settings);
@@ -85,12 +96,10 @@ class OrderServiceTest {
     }
 
     @Test
-    void reserve_throwsWhenQuantityOutOfLimits() {
+    void reserve_throwsWhenQuantityBelowMinimum() {
         when(settingsRepository.lock()).thenReturn(settings);
 
         assertThatThrownBy(() -> orderService.reserve(request(5, "a@b.com"), "1.1.1.1"))
-                .isInstanceOf(InvalidQuantityException.class);
-        assertThatThrownBy(() -> orderService.reserve(request(51, "a@b.com"), "1.1.1.1"))
                 .isInstanceOf(InvalidQuantityException.class);
     }
 

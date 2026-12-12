@@ -5,9 +5,8 @@ export const ORDER_STATUSES: OrderStatus[] = ['PENDING', 'PAID', 'DELIVERED', 'E
 export interface Settings {
   open: boolean;
   stock: number;
-  priceCentsPerUnit: number;
+  priceCentsPerThousand: number;
   minQuantity: number;
-  maxQuantity: number;
   closedMessage: string;
 }
 

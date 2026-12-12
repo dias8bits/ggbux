@@ -3,9 +3,8 @@ export type OrderStatus = 'PENDING' | 'PAID' | 'DELIVERED' | 'EXPIRED' | 'NEEDS_
 export interface StoreInfo {
   open: boolean;
   stock: number;
-  priceCentsPerUnit: number;
+  priceCentsPerThousand: number;
   minQuantity: number;
-  maxQuantity: number;
   closedMessage: string;
 }
 

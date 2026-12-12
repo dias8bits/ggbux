@@ -41,7 +41,7 @@ export class StorePage {
 
   protected readonly total = computed(() => {
     const quantity = Number(this.quantity()) || 0;
-    return quantity * (this.store()?.priceCentsPerUnit ?? 0);
+    return Math.ceil((quantity * (this.store()?.priceCentsPerThousand ?? 0)) / 1000);
   });
 
   constructor() {
@@ -79,10 +79,9 @@ export class StorePage {
       return;
     }
 
-    const max = Math.min(store.maxQuantity, store.stock);
     const quantity = this.form.controls.quantity;
-    quantity.setValidators([Validators.required, Validators.min(store.minQuantity), Validators.max(max)]);
-    quantity.setValue(Math.min(store.minQuantity, max));
+    quantity.setValidators([Validators.required, Validators.min(store.minQuantity), Validators.max(store.stock)]);
+    quantity.setValue(store.minQuantity);
     this.state.set('open');
   }
 

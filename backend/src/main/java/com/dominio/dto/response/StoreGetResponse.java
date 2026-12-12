@@ -3,8 +3,7 @@ package com.dominio.dto.response;
 public record StoreGetResponse(
         boolean open,
         long stock,
-        long priceCentsPerUnit,
+        long priceCentsPerThousand,
         int minQuantity,
-        int maxQuantity,
         String closedMessage) {
 }

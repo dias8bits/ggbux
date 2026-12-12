@@ -16,11 +16,14 @@
             <strong>{{ store.stock }}</strong>
           </div>
           <div>
-            <span class="label">Preço por unidade</span>
-            <strong>{{ store.priceCentsPerUnit | brl }}</strong>
+            <span class="label">Preço por mil</span>
+            <strong>{{ store.priceCentsPerThousand | brl }}</strong>
           </div>
         </section>
 
+        @if (store.stock < store.minQuantity) {
+          <p class="alert" role="status">Estoque esgotado no momento. Volte mais tarde!</p>
+        } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           @if (error()) {
             <p class="alert" role="alert">{{ error() }}</p>
@@ -29,8 +32,8 @@
           <div class="field">
             <label for="quantity">Quantidade</label>
             <input id="quantity" type="number" inputmode="numeric" formControlName="quantity"
-                   [min]="store.minQuantity" [max]="store.maxQuantity" />
-            <p class="field-error muted">Mínimo {{ store.minQuantity }}, máximo {{ store.maxQuantity }}</p>
+                   [min]="store.minQuantity" [max]="store.stock" />
+            <p class="field-error muted">Mínimo {{ store.minQuantity }}, máximo {{ store.stock }}</p>
             @if (invalid('quantity')) {
               <p class="field-error">Quantidade fora dos limites ou do estoque.</p>
             }
@@ -69,6 +72,7 @@
             {{ submitting() ? 'Gerando Pix…' : 'Pagar com Pix' }}
           </button>
         </form>
+        }
       }
     }
   }

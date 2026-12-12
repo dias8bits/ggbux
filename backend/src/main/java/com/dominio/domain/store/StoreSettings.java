@@ -30,17 +30,18 @@ public class StoreSettings {
     @Column(nullable = false)
     private long stock;
 
-    @Column(name = "price_cents_per_unit", nullable = false)
-    private long priceCentsPerUnit;
+    @Column(name = "price_cents_per_thousand", nullable = false)
+    private long priceCentsPerThousand;
 
     @Column(name = "min_quantity", nullable = false)
     private int minQuantity;
 
-    @Column(name = "max_quantity", nullable = false)
-    private int maxQuantity;
-
     @Column(name = "closed_message", nullable = false)
     private String closedMessage;
+
+    public long priceFor(int quantity) {
+        return Math.ceilDiv(Math.multiplyExact((long) quantity, priceCentsPerThousand), 1000L);
+    }
 
     public void reserve(int quantity) {
         stock -= quantity;

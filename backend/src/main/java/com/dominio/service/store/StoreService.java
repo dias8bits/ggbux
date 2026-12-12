@@ -2,7 +2,6 @@ package com.dominio.service.store;
 
 import com.dominio.domain.store.StoreSettings;
 import com.dominio.dto.request.SettingsPutRequest;
-import com.dominio.exception.BusinessException;
 import com.dominio.mapper.StoreMapper;
 import com.dominio.repository.store.StoreSettingsRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,13 +24,10 @@ public class StoreService {
 
     @Transactional
     public StoreSettings updateSettings(SettingsPutRequest request) {
-        if (request.minQuantity() > request.maxQuantity()) {
-            throw new BusinessException("a quantidade mínima não pode ser maior que a máxima");
-        }
         var settings = settingsRepository.lock();
         mapper.update(request, settings);
-        log.info("store settings updated: open={}, stock={}, price={}", settings.isOpen(), settings.getStock(),
-                settings.getPriceCentsPerUnit());
+        log.info("store settings updated: open={}, stock={}, pricePerThousand={}", settings.isOpen(), settings.getStock(),
+                settings.getPriceCentsPerThousand());
         return settings;
     }
 }

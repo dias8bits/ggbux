@@ -16,17 +16,13 @@ import { BrlPipe } from '../../shared/brl-pipe';
           <input id="stock" type="number" min="0" formControlName="stock" />
         </div>
         <div>
-          <label for="price">Preço por unidade (centavos)</label>
-          <input id="price" type="number" min="1" formControlName="priceCentsPerUnit" />
-          <small class="muted">{{ price() | brl }} por unidade</small>
+          <label for="price">Preço por mil (centavos)</label>
+          <input id="price" type="number" min="1" formControlName="priceCentsPerThousand" />
+          <small class="muted">{{ price() | brl }} a cada mil</small>
         </div>
         <div>
           <label for="min">Quantidade mínima</label>
           <input id="min" type="number" min="1" formControlName="minQuantity" />
-        </div>
-        <div>
-          <label for="max">Quantidade máxima</label>
-          <input id="max" type="number" min="1" formControlName="maxQuantity" />
         </div>
       </div>
       <div>
@@ -59,13 +55,12 @@ export class SettingsForm {
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     stock: [0, [Validators.required, Validators.min(0)]],
-    priceCentsPerUnit: [1, [Validators.required, Validators.min(1)]],
+    priceCentsPerThousand: [1, [Validators.required, Validators.min(1)]],
     minQuantity: [1, [Validators.required, Validators.min(1)]],
-    maxQuantity: [1, [Validators.required, Validators.min(1)]],
     closedMessage: ['', [Validators.required, Validators.maxLength(500)]],
   });
 
-  protected readonly price = toSignal(this.form.controls.priceCentsPerUnit.valueChanges, { initialValue: 0 });
+  protected readonly price = toSignal(this.form.controls.priceCentsPerThousand.valueChanges, { initialValue: 0 });
 
   constructor() {
     effect(() => this.form.reset(this.settings()));

@@ -47,8 +47,8 @@ public class OrderService {
         }
 
         int quantity = request.quantity();
-        if (quantity < settings.getMinQuantity() || quantity > settings.getMaxQuantity()) {
-            throw new InvalidQuantityException(settings.getMinQuantity(), settings.getMaxQuantity());
+        if (quantity < settings.getMinQuantity()) {
+            throw new InvalidQuantityException(settings.getMinQuantity());
         }
         if (settings.getStock() < quantity) {
             throw new InsufficientStockException(settings.getStock());
@@ -68,7 +68,7 @@ public class OrderService {
         var order = Order.builder()
                 .id(UUID.randomUUID())
                 .quantity(quantity)
-                .amountCents(Math.multiplyExact((long) quantity, settings.getPriceCentsPerUnit()))
+                .amountCents(settings.priceFor(quantity))
                 .email(email)
                 .discord(request.discord().trim())
                 .gameNick(request.gameNick().trim())

@@ -49,9 +49,8 @@ public abstract class IntegrationTestConfig {
         var settings = settingsRepository.get();
         settings.setOpen(true);
         settings.setStock(stock);
-        settings.setPriceCentsPerUnit(50);
+        settings.setPriceCentsPerThousand(50_000);
         settings.setMinQuantity(1);
-        settings.setMaxQuantity(1000);
         settingsRepository.save(settings);
     }
 
