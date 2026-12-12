@@ -3,6 +3,7 @@ package com.dominio.config;
 import com.dominio.domain.order.Order;
 import com.dominio.domain.order.OrderStatus;
 import com.dominio.gateway.PixGateway;
+import com.dominio.repository.admin.AdminAccountRepository;
 import com.dominio.repository.order.OrderRepository;
 import com.dominio.repository.payment.ProcessedWebhookEventRepository;
 import com.dominio.repository.store.StoreSettingsRepository;
@@ -37,11 +38,18 @@ public abstract class IntegrationTestConfig {
     @Autowired
     protected ProcessedWebhookEventRepository processedEventRepository;
 
+    @Autowired
+    protected AdminAccountRepository adminAccountRepository;
+
+    @Autowired
+    private AppProperties appProperties;
+
     @BeforeEach
     void setUpIntegration() {
         RestAssured.port = port;
         orderRepository.deleteAll();
         processedEventRepository.deleteAll();
+        resetAdminAccount();
         openStore(100);
     }
 
@@ -52,6 +60,13 @@ public abstract class IntegrationTestConfig {
         settings.setPriceCentsPerThousand(50_000);
         settings.setMinQuantity(1);
         settingsRepository.save(settings);
+    }
+
+    private void resetAdminAccount() {
+        var account = adminAccountRepository.get();
+        account.setPasswordHash(appProperties.admin().passwordHash());
+        account.setTokenVersion(0);
+        adminAccountRepository.save(account);
     }
 
     protected long stock() {

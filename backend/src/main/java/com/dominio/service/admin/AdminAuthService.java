@@ -1,6 +1,5 @@
 package com.dominio.service.admin;
 
-import com.dominio.config.AppProperties;
 import com.dominio.dto.request.LoginPostRequest;
 import com.dominio.dto.response.LoginPostResponse;
 import com.dominio.exception.InvalidCredentialsException;
@@ -19,7 +18,7 @@ import java.security.MessageDigest;
 @RequiredArgsConstructor
 public class AdminAuthService {
 
-    private final AppProperties properties;
+    private final AdminAccountService accountService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RateLimitService rateLimitService;
@@ -27,10 +26,10 @@ public class AdminAuthService {
     public LoginPostResponse login(LoginPostRequest request, String clientIp) {
         rateLimitService.checkLoginAllowed(clientIp);
 
-        var admin = properties.admin();
+        var account = accountService.get();
         var usernameMatches = MessageDigest.isEqual(
-                request.username().getBytes(StandardCharsets.UTF_8), admin.username().getBytes(StandardCharsets.UTF_8));
-        var passwordMatches = passwordEncoder.matches(request.password(), admin.passwordHash());
+                request.username().getBytes(StandardCharsets.UTF_8), account.getUsername().getBytes(StandardCharsets.UTF_8));
+        var passwordMatches = passwordEncoder.matches(request.password(), account.getPasswordHash());
         if (!usernameMatches || !passwordMatches) {
             rateLimitService.registerLoginFailure(clientIp);
             log.warn("failed admin login from {}", clientIp);
@@ -39,6 +38,6 @@ public class AdminAuthService {
 
         rateLimitService.resetLogin(clientIp);
         log.info("admin logged in from {}", clientIp);
-        return jwtService.issue(admin.username());
+        return jwtService.issue(account.getUsername(), account.getTokenVersion());
     }
 }
