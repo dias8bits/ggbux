@@ -5,8 +5,7 @@ import { environment } from '../../environments/environment';
   selector: 'app-brand',
   template: `
     <header class="brand">
-      <img src="logo.svg" alt="" />
-      <h1>{{ name }}</h1>
+      <h1><img src="logo.svg" [alt]="name" /></h1>
     </header>
   `,
 })

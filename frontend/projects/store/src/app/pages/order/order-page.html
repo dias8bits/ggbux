@@ -6,7 +6,7 @@
     <a routerLink="/">Voltar para a loja</a>
   } @else if (order(); as order) {
     <section class="summary">
-      <span>{{ order.quantity }} moedas</span>
+      <span>{{ order.quantity }}</span>
       <strong>{{ order.amountCents | brl }}</strong>
     </section>
 
@@ -57,7 +57,7 @@
         <section class="result">
           <h2>Pagamento confirmado</h2>
           <p>
-            {{ order.status === 'DELIVERED' ? 'Suas moedas já foram entregues.' : 'Suas moedas serão entregues em breve no seu nick.' }}
+            {{ order.status === 'DELIVERED' ? 'Seu pedido já foi entregue.' : 'Seu pedido será entregue em breve no seu user.' }}
           </p>
         </section>
       }

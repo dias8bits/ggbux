@@ -1,12 +1,13 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-closed-screen',
   template: `
-    <section class="closed">
+    <section class="closed" role="status">
       <img src="logo.svg" alt="" />
-      <h2>Loja fechada</h2>
+      <h2>{{ title() }}</h2>
       <p>{{ message() }}</p>
+      <button type="button" class="secondary" (click)="retry.emit()">Atualizar</button>
     </section>
   `,
   styles: `
@@ -29,9 +30,16 @@ import { Component, input } from '@angular/core';
     p {
       max-width: 320px;
       line-height: 1.5;
+      margin: 0;
+    }
+    button {
+      max-width: 320px;
+      margin-top: 8px;
     }
   `,
 })
 export class ClosedScreen {
+  readonly title = input('Loja fechada');
   readonly message = input.required<string>();
+  readonly retry = output<void>();
 }

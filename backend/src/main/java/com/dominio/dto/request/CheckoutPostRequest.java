@@ -17,11 +17,11 @@ public record CheckoutPostRequest(
         @Size(max = 254, message = "e-mail muito longo")
         String email,
 
-        @NotBlank(message = "informe o usuário do Discord")
-        @Pattern(regexp = "^(?!.*\\.\\.)[A-Za-z0-9_.]{2,32}$", message = "usuário do Discord inválido")
+        @NotBlank(message = "informe o user do Discord")
+        @Pattern(regexp = "^(?!.*\\.\\.)[A-Za-z0-9_.]{2,32}$", message = "user do Discord inválido")
         String discord,
 
-        @NotBlank(message = "informe o nick no jogo")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_\\-. ]{2,32}$", message = "nick inválido")
+        @NotBlank(message = "informe o user")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_\\-. ]{2,32}$", message = "user inválido")
         String gameNick) {
 }

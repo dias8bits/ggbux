@@ -20,6 +20,23 @@ body {
   min-height: 100dvh;
 }
 
+input,
+button,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: var(--black);
+  color: var(--white);
+}
+
+h1,
+h2,
+p {
+  text-wrap: pretty;
+}
+
 h1,
 h2 {
   font-family: var(--condensed);
@@ -37,17 +54,20 @@ h2 {
 .brand {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   margin-bottom: 32px;
 }
 
 .brand img {
-  width: 40px;
-  height: 40px;
+  display: block;
+  width: 48px;
+  height: 48px;
 }
 
 .brand h1 {
-  font-size: 2rem;
+  margin: 0;
+  line-height: 0;
 }
 
 label {
@@ -67,6 +87,12 @@ input {
   border-radius: 0;
   background: var(--white);
   color: var(--black);
+  caret-color: var(--black);
+}
+
+input::placeholder {
+  color: var(--gray);
+  opacity: 1;
 }
 
 input:focus {
@@ -78,9 +104,19 @@ input:focus {
   margin-bottom: 18px;
 }
 
-.field-error {
+.field-error,
+.field-hint {
   font-size: 0.8rem;
-  margin-top: 4px;
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+
+.field-error {
+  font-weight: 600;
+}
+
+.field-hint {
+  color: var(--gray);
 }
 
 button {
@@ -101,9 +137,45 @@ button.secondary {
   color: var(--black);
 }
 
+button:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 2px;
+}
+
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+button[aria-busy='true'] {
+  opacity: 1;
+  cursor: progress;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+button[aria-busy='true']::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy='true']::before {
+    animation-duration: 2.4s;
+  }
 }
 
 .muted {

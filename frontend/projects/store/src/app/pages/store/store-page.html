@@ -1,41 +1,78 @@
 <main class="page">
   @switch (state()) {
     @case ('loading') {
-      <p class="muted loading">Carregando…</p>
+      <div class="skeleton" role="status" aria-busy="true">
+        <app-brand />
+        <span class="sr-only">Carregando a loja…</span>
+        <div class="bone bone-stats" aria-hidden="true"></div>
+        <div class="bone bone-label" aria-hidden="true"></div>
+        <div class="bone bone-input" aria-hidden="true"></div>
+        <div class="bone bone-total" aria-hidden="true"></div>
+        <div class="bone bone-label" aria-hidden="true"></div>
+        <div class="bone bone-input" aria-hidden="true"></div>
+      </div>
     }
     @case ('closed') {
-      <app-closed-screen [message]="closedMessage()" />
+      @if (pendingOrder(); as pending) {
+        <app-pending-banner [order]="pending" />
+      }
+      <app-closed-screen [message]="closedMessage()" (retry)="load()" />
+    }
+    @case ('offline') {
+      <app-closed-screen title="Sem conexão" message="Não conseguimos falar com a loja. Confira sua internet e tente de novo."
+                         (retry)="load()" />
     }
     @case ('open') {
       @if (store(); as store) {
         <app-brand />
 
+        @if (pendingOrder(); as pending) {
+          <app-pending-banner [order]="pending" />
+        }
+
+        @if (store.stock < store.minQuantity) {
+          <p class="alert" role="status">
+            @if (store.stock === 0) {
+              Esgotado no momento. Volte mais tarde!
+            } @else {
+              O estoque está abaixo do pedido mínimo de {{ store.minQuantity | coins }}. Volte mais tarde!
+            }
+          </p>
+        } @else {
         <section class="stats">
           <div>
-            <span class="label">Disponível</span>
-            <strong>{{ store.stock }}</strong>
+            <span class="label">Em estoque</span>
+            <strong>{{ store.stock | coins }}</strong>
           </div>
           <div>
-            <span class="label">Preço por mil</span>
+            <span class="label">Por 1.000</span>
             <strong>{{ store.priceCentsPerThousand | brl }}</strong>
           </div>
         </section>
 
-        @if (store.stock < store.minQuantity) {
-          <p class="alert" role="status">Estoque esgotado no momento. Volte mais tarde!</p>
-        } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          @if (error()) {
-            <p class="alert" role="alert">{{ error() }}</p>
+          @if (notice()) {
+            <p class="alert" role="status">{{ notice() }}</p>
           }
 
           <div class="field">
             <label for="quantity">Quantidade</label>
-            <input id="quantity" type="number" inputmode="numeric" formControlName="quantity"
-                   [min]="store.minQuantity" [max]="store.stock" />
-            <p class="field-error muted">Mínimo {{ store.minQuantity }}, máximo {{ store.stock }}</p>
-            @if (invalid('quantity')) {
-              <p class="field-error">Quantidade fora dos limites ou do estoque.</p>
+            <input id="quantity" type="number" inputmode="numeric" step="1" formControlName="quantity"
+                   [min]="store.minQuantity" [max]="store.stock"
+                   [attr.aria-invalid]="!!quantityError()" aria-describedby="quantity-help" />
+            @if (quantityError(); as message) {
+              <p id="quantity-help" class="field-error">{{ message }}</p>
+            } @else {
+              <p id="quantity-help" class="field-hint">De {{ store.minQuantity | coins }} a {{ store.stock | coins }}</p>
+            }
+            @if (quickPicks().length > 1) {
+              <div class="picks" role="group" aria-label="Quantidades rápidas">
+                @for (pick of quickPicks(); track pick.value) {
+                  <button type="button" class="pick" [attr.aria-pressed]="quantity() === pick.value" (click)="choose(pick.value)">
+                    {{ pick.label }}
+                  </button>
+                }
+              </div>
             }
           </div>
 
@@ -44,33 +81,63 @@
             <strong>{{ total() | brl }}</strong>
           </div>
 
-          <div class="field">
-            <label for="email">E-mail</label>
-            <input id="email" type="email" autocomplete="email" formControlName="email" />
-            @if (invalid('email') || fieldErrors()['email']) {
-              <p class="field-error">{{ fieldErrors()['email'] ?? 'Informe um e-mail válido.' }}</p>
-            }
-          </div>
+          <fieldset class="buyer">
+            <legend>Seus dados</legend>
 
-          <div class="field">
-            <label for="discord">Usuário do Discord</label>
-            <input id="discord" type="text" autocomplete="off" formControlName="discord" />
-            @if (invalid('discord') || fieldErrors()['discord']) {
-              <p class="field-error">{{ fieldErrors()['discord'] ?? 'Use 2 a 32 letras, números, _ ou .' }}</p>
-            }
-          </div>
+            <div class="field">
+              <label for="email">E-mail</label>
+              <input id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"
+                     formControlName="email" (blur)="normalize('email')"
+                     [attr.aria-invalid]="hasError('email')" aria-describedby="email-help" />
+              @if (hasError('email')) {
+                <p id="email-help" class="field-error">{{ fieldErrors()['email'] ?? 'Confira o e-mail, ex.: nome@gmail.com' }}</p>
+              }
+            </div>
 
-          <div class="field">
-            <label for="gameNick">Nick no jogo</label>
-            <input id="gameNick" type="text" autocomplete="off" formControlName="gameNick" />
-            @if (invalid('gameNick') || fieldErrors()['gameNick']) {
-              <p class="field-error">{{ fieldErrors()['gameNick'] ?? 'Use 2 a 32 caracteres.' }}</p>
-            }
-          </div>
+            <div class="field">
+              <label for="discord">User Discord</label>
+              <input id="discord" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                     formControlName="discord" placeholder="ex.: fulano_123" (blur)="normalize('discord')"
+                     [attr.aria-invalid]="hasError('discord')" aria-describedby="discord-help" />
+              @if (hasError('discord')) {
+                <p id="discord-help" class="field-error">{{ fieldErrors()['discord'] ?? 'Use de 2 a 32 letras, números, _ ou ponto, sem @ e sem #.' }}</p>
+              } @else {
+                <p id="discord-help" class="field-hint">O nome de usuário, não o apelido que aparece no servidor.</p>
+              }
+            </div>
 
-          <button type="submit" [disabled]="submitting()">
-            {{ submitting() ? 'Gerando Pix…' : 'Pagar com Pix' }}
+            <div class="field">
+              <label for="gameNick">User in game</label>
+              <input id="gameNick" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                     formControlName="gameNick" (blur)="normalize('gameNick')"
+                     [attr.aria-invalid]="hasError('gameNick')" aria-describedby="nick-help" />
+              @if (hasError('gameNick')) {
+                <p id="nick-help" class="field-error">{{ fieldErrors()['gameNick'] ?? 'Use de 2 a 32 caracteres: letras, números, espaço, _, - ou ponto.' }}</p>
+              } @else {
+                <p id="nick-help" class="field-hint">A entrega é feita neste user.</p>
+              }
+            </div>
+          </fieldset>
+
+          <p class="receipt" aria-live="polite">
+            @if (!validQuantity()) {
+              Confira a quantidade acima.
+            } @else if (validNick(); as nick) {
+              Você vai receber <strong>{{ quantity() | coins }}</strong> no user <strong class="nick">{{ nick }}</strong>.
+            }
+          </p>
+
+          @if (error()) {
+            <p #errorBox class="alert" role="alert" tabindex="-1">{{ error() }}</p>
+          }
+
+          <button type="submit" [disabled]="submitting()" [attr.aria-busy]="submitting() || null">
+            {{ submitting() ? 'Gerando Pix…' : 'Pagar ' + (total() | brl) + ' com Pix' }}
           </button>
+
+          <p class="how muted">
+            O Pix vale 15 minutos. Depois de pagar, a página do pedido atualiza sozinha e o vendedor faz a entrega no seu user.
+          </p>
         </form>
         }
       }

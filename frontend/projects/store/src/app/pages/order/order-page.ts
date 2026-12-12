@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, EMPTY, interval, startWith, switchMap, takeWhile } from 'rxjs';
 import { Order } from '../../core/models';
+import { clearPendingOrder, savePendingOrder } from '../../core/pending-order';
 import { StoreApi } from '../../core/store-api';
 import { Brand } from '../../shared/brand';
 import { BrlPipe } from '../../shared/brl-pipe';
@@ -48,7 +49,14 @@ export class OrderPage implements OnInit {
         takeWhile((order) => order.status === 'PENDING', true),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((order) => this.order.set(order));
+      .subscribe((order) => {
+        this.order.set(order);
+        if (order.status === 'PENDING') {
+          savePendingOrder(order);
+        } else {
+          clearPendingOrder(order.id);
+        }
+      });
 
     interval(1000)
       .pipe(takeUntilDestroyed(this.destroyRef))
