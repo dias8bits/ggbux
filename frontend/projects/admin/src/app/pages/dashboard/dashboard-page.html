@@ -1,0 +1,42 @@
+<main class="dashboard">
+  <header class="top">
+    <h1>Painel</h1>
+    <button type="button" class="secondary" (click)="logout()">Sair</button>
+  </header>
+
+  @if (summary(); as summary) {
+    @if (summary.pendingOrders > 0) {
+      <section class="pending" role="alert">
+        <strong>{{ summary.pendingOrders }}</strong>
+        <span>{{ summary.pendingOrders === 1 ? 'pedido PENDING' : 'pedidos PENDING' }} — não desligue o PC até zerar</span>
+      </section>
+    }
+  }
+
+  @if (settings(); as settings) {
+    <section class="card status">
+      <div>
+        <span class="muted">Loja</span>
+        <h2>{{ settings.open ? 'Aberta' : 'Fechada' }}</h2>
+      </div>
+      <button type="button" [class.secondary]="settings.open" [disabled]="saving()" (click)="toggleOpen()">
+        {{ settings.open ? 'Fechar loja' : 'Abrir loja' }}
+      </button>
+    </section>
+
+    @if (message()) {
+      <p class="muted">{{ message() }}</p>
+    }
+
+    <app-settings-form [settings]="settings" [saving]="saving()" (save)="saveSettings($event)" />
+  }
+
+  @if (summary(); as summary) {
+    <app-summary-cards [summary]="summary" />
+  }
+
+  @if (orders(); as orders) {
+    <app-orders-table [page]="orders" [status]="status()" (statusChange)="filter($event)"
+                      (pageChange)="loadOrders($event)" (deliver)="deliver($event)" />
+  }
+</main>
