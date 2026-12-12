@@ -1,0 +1,20 @@
+spring:
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5432/shop
+    username: shop
+    password: ${DB_PASSWORD:shop}
+
+app:
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password-hash: ${ADMIN_PASSWORD_HASH:$2a$14$7v7Hhq8e6/OfU42wRJTiVu4QmSTYBYUoFRxHEdakpwrq1bliXqtle}
+  jwt:
+    secret: ${JWT_SECRET:dev-only-jwt-secret-change-me-0123456789}
+  payment:
+    gateway: ${PAYMENT_GATEWAY:fake}
+
+logging:
+  level:
+    com.dominio: debug

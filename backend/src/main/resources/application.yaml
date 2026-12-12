@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: backend
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  store-origin: ${STORE_ORIGIN:http://localhost:4200}
+  admin:
+    username: ${ADMIN_USERNAME}
+    password-hash: ${ADMIN_PASSWORD_HASH}
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: 8h
+  payment:
+    gateway: stripe
+    pix-expires-after: 15m
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  limits:
+    pending-per-email: 1
+    pending-per-ip: 3
+  expiration:
+    interval: 60s
+    grace: 60s

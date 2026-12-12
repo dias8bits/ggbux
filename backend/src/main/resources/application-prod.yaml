@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/shop
+    username: shop
+    password: ${DB_PASSWORD}
+
+app:
+  payment:
+    gateway: stripe
+
+logging:
+  level:
+    root: info
