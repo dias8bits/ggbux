@@ -2,14 +2,18 @@
   <app-brand />
 
   @if (notFound()) {
-    <p class="alert">Pedido não encontrado.</p>
-    <a routerLink="/">Voltar para a loja</a>
+    <section class="result">
+      <h2>Pedido não encontrado</h2>
+      <p>Confira o link do pedido ou faça uma compra nova.</p>
+      <a class="button" routerLink="/">Voltar para a loja</a>
+    </section>
   } @else if (order(); as order) {
     <section class="summary">
-      <span>{{ order.quantity }}</span>
+      <span>{{ order.quantity | coins }}</span>
       <strong>{{ order.amountCents | brl }}</strong>
     </section>
 
+    <div aria-live="polite">
     @switch (order.status) {
       @case ('PENDING') {
         <section class="pix">
@@ -44,7 +48,7 @@
         <section class="result">
           <h2>Pix expirado</h2>
           <p>O tempo para pagamento acabou. Faça um novo pedido se ainda quiser comprar.</p>
-          <a routerLink="/">Voltar para a loja</a>
+          <a class="button" routerLink="/">Fazer novo pedido</a>
         </section>
       }
       @case ('NEEDS_REFUND') {
@@ -62,7 +66,8 @@
         </section>
       }
     }
+    </div>
   } @else {
-    <p class="muted">Carregando pedido…</p>
+    <p class="muted" role="status">Carregando pedido…</p>
   }
 </main>

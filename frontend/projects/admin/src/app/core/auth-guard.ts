@@ -3,5 +3,11 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Auth } from './auth';
 
 export const authGuard: CanActivateFn = () => {
-  return inject(Auth).isAuthenticated() || inject(Router).createUrlTree(['/login']);
+  const auth = inject(Auth);
+  if (auth.isAuthenticated()) {
+    return true;
+  }
+  const queryParams = auth.expired ? { motivo: 'expired' } : {};
+  auth.expired = false;
+  return inject(Router).createUrlTree(['/login'], { queryParams });
 };

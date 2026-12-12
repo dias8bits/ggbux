@@ -88,44 +88,23 @@
               <label for="email">E-mail</label>
               <input id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"
                      formControlName="email" (blur)="normalize('email')"
-                     [attr.aria-invalid]="hasError('email')" aria-describedby="email-help" />
-              @if (hasError('email')) {
-                <p id="email-help" class="field-error">{{ fieldErrors()['email'] ?? 'Confira o e-mail, ex.: nome@gmail.com' }}</p>
-              }
+                     [attr.aria-invalid]="hasError('email')" />
             </div>
 
             <div class="field">
               <label for="discord">User Discord</label>
               <input id="discord" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
-                     formControlName="discord" placeholder="ex.: fulano_123" (blur)="normalize('discord')"
-                     [attr.aria-invalid]="hasError('discord')" aria-describedby="discord-help" />
-              @if (hasError('discord')) {
-                <p id="discord-help" class="field-error">{{ fieldErrors()['discord'] ?? 'Use de 2 a 32 letras, números, _ ou ponto, sem @ e sem #.' }}</p>
-              } @else {
-                <p id="discord-help" class="field-hint">O nome de usuário, não o apelido que aparece no servidor.</p>
-              }
+                     formControlName="discord" (blur)="normalize('discord')"
+                     [attr.aria-invalid]="hasError('discord')" />
             </div>
 
             <div class="field">
               <label for="gameNick">User in game</label>
               <input id="gameNick" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
                      formControlName="gameNick" (blur)="normalize('gameNick')"
-                     [attr.aria-invalid]="hasError('gameNick')" aria-describedby="nick-help" />
-              @if (hasError('gameNick')) {
-                <p id="nick-help" class="field-error">{{ fieldErrors()['gameNick'] ?? 'Use de 2 a 32 caracteres: letras, números, espaço, _, - ou ponto.' }}</p>
-              } @else {
-                <p id="nick-help" class="field-hint">A entrega é feita neste user.</p>
-              }
+                     [attr.aria-invalid]="hasError('gameNick')" />
             </div>
           </fieldset>
-
-          <p class="receipt" aria-live="polite">
-            @if (!validQuantity()) {
-              Confira a quantidade acima.
-            } @else if (validNick(); as nick) {
-              Você vai receber <strong>{{ quantity() | coins }}</strong> no user <strong class="nick">{{ nick }}</strong>.
-            }
-          </p>
 
           @if (error()) {
             <p #errorBox class="alert" role="alert" tabindex="-1">{{ error() }}</p>
@@ -135,9 +114,6 @@
             {{ submitting() ? 'Gerando Pix…' : 'Pagar ' + (total() | brl) + ' com Pix' }}
           </button>
 
-          <p class="how muted">
-            O Pix vale 15 minutos. Depois de pagar, a página do pedido atualiza sozinha e o vendedor faz a entrega no seu user.
-          </p>
         </form>
         }
       }

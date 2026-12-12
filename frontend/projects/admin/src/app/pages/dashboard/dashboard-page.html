@@ -1,42 +1,79 @@
 <main class="dashboard">
   <header class="top">
     <h1>Painel</h1>
-    <button type="button" class="secondary" (click)="logout()">Sair</button>
+    <div class="tools">
+      <button type="button" class="secondary" [attr.aria-pressed]="sound()" (click)="toggleSound()">
+        Som de pedido pago: {{ sound() ? 'ligado' : 'desligado' }}
+      </button>
+      <button type="button" class="secondary" (click)="logout()">Sair</button>
+    </div>
   </header>
 
-  @if (summary(); as summary) {
-    @if (summary.pendingOrders > 0) {
-      <section class="pending" role="alert">
-        <strong>{{ summary.pendingOrders }}</strong>
-        <span>{{ summary.pendingOrders === 1 ? 'pedido PENDING' : 'pedidos PENDING' }} — não desligue o PC até zerar</span>
-      </section>
-    }
-  }
-
   @if (settings(); as settings) {
-    <section class="card status">
-      <div>
+    <section class="status">
+      <div class="state">
         <span class="muted">Loja</span>
         <h2>{{ settings.open ? 'Aberta' : 'Fechada' }}</h2>
       </div>
+      @if (summary()) {
+        @if (toDeliver() > 0 || awaitingPix() > 0) {
+          <div class="pending" role="status">
+            <p>
+              <strong>{{ toDeliver() }}</strong>
+              <span>{{ toDeliver() === 1 ? 'pago para entregar' : 'pagos para entregar' }}</span>
+            </p>
+            <p>
+              <strong>{{ awaitingPix() }}</strong>
+              <span>Pix em andamento</span>
+            </p>
+            <p class="warn">Não desligue o PC até zerar</p>
+          </div>
+        } @else {
+          <p class="clear" role="status">Nada pendente. Pode desligar o PC.</p>
+        }
+      }
       <button type="button" [class.secondary]="settings.open" [disabled]="saving()" (click)="toggleOpen()">
         {{ settings.open ? 'Fechar loja' : 'Abrir loja' }}
       </button>
     </section>
 
-    @if (message()) {
-      <p class="muted">{{ message() }}</p>
+    @if (confirmClose()) {
+      <div class="confirm" role="alertdialog" aria-labelledby="confirm-text">
+        <p id="confirm-text">
+          Ainda há {{ toDeliver() }} {{ toDeliver() === 1 ? 'pago para entregar' : 'pagos para entregar' }}
+          e {{ awaitingPix() }} Pix em andamento. Fechar a loja só impede pedidos novos: mantenha o PC ligado até zerar.
+        </p>
+        <button type="button" (click)="toggleOpen()">Fechar mesmo assim</button>
+        <button type="button" class="secondary" (click)="confirmClose.set(false)">Cancelar</button>
+      </div>
     }
+    @if (statusError()) {
+      <p class="error" role="alert">{{ statusError() }}</p>
+    }
+  }
 
-    <app-settings-form [settings]="settings" [saving]="saving()" (save)="saveSettings($event)" />
+  @if (queue(); as queue) {
+    <app-delivery-queue [orders]="queue.content" [total]="queue.totalElements" [state]="delivery()"
+                        (deliver)="deliver($event)" (undo)="undo($event)" />
   }
 
   @if (summary(); as summary) {
-    <app-summary-cards [summary]="summary" />
+    <app-summary-cards [summary]="summary" (show)="showStatus($event)" />
   }
 
   @if (orders(); as orders) {
     <app-orders-table [page]="orders" [status]="status()" (statusChange)="filter($event)"
-                      (pageChange)="loadOrders($event)" (deliver)="deliver($event)" />
+                      (pageChange)="loadOrders($event)" [state]="delivery()"
+                      (deliver)="deliver($event)" (undo)="undo($event)" />
+  }
+
+  @if (settings(); as settings) {
+    <details class="settings">
+      <summary>Configurações da loja</summary>
+      @if (message(); as message) {
+        <p class="message" [class.error]="message.error" [attr.role]="message.error ? 'alert' : 'status'">{{ message.text }}</p>
+      }
+      <app-settings-form [settings]="settings" [saving]="saving()" (save)="saveSettings($event)" />
+    </details>
   }
 </main>

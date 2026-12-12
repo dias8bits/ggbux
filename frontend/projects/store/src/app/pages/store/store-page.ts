@@ -59,23 +59,12 @@ export class StorePage {
   });
 
   private readonly quantityValue = toSignal(this.form.controls.quantity.valueChanges, { initialValue: 0 });
-  private readonly gameNick = toSignal(this.form.controls.gameNick.valueChanges, { initialValue: '' });
 
   protected readonly quantity = computed(() => Number(this.quantityValue()) || 0);
 
   protected readonly total = computed(() =>
     Math.ceil((this.quantity() * (this.store()?.priceCentsPerThousand ?? 0)) / 1000),
   );
-
-  protected readonly validNick = computed(() => {
-    const nick = this.gameNick().trim();
-    return this.form.controls.gameNick.valid && nick ? nick : null;
-  });
-
-  protected readonly validQuantity = computed(() => {
-    this.quantityValue();
-    return this.form.controls.quantity.valid;
-  });
 
   protected readonly quickPicks = computed(() => {
     const store = this.store();

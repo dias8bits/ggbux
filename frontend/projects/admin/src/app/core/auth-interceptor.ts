@@ -14,7 +14,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   return next(authorized).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401 && !isLogin) {
-        auth.logout();
+        auth.logout('expired');
       }
       return throwError(() => error);
     }),

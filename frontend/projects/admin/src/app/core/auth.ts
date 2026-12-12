@@ -13,6 +13,7 @@ export class Auth {
   private readonly session = signal<LoginResponse | null>(this.restore());
 
   readonly token = computed(() => this.session()?.token ?? null);
+  expired = false;
 
   isAuthenticated(): boolean {
     const session = this.session();
@@ -21,6 +22,7 @@ export class Auth {
     }
     if (session) {
       this.clear();
+      this.expired = true;
     }
     return false;
   }
@@ -34,9 +36,9 @@ export class Auth {
     );
   }
 
-  logout(): void {
+  logout(reason?: 'expired'): void {
     this.clear();
-    this.router.navigate(['/login']);
+    this.router.navigate(['/login'], reason ? { queryParams: { motivo: reason } } : {});
   }
 
   private clear(): void {

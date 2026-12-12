@@ -58,10 +58,33 @@ textarea {
   word-break: break-all;
 }
 
-.instructions,
-a {
+.instructions {
   color: var(--black);
   text-align: center;
+}
+
+.result p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.button {
+  display: block;
+  margin-top: 8px;
+  padding: 16px;
+  font-family: var(--condensed);
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-decoration: none;
+  background: var(--black);
+  color: var(--white);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 2px;
 }
 
 .waiting {

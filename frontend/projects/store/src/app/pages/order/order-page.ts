@@ -8,12 +8,13 @@ import { clearPendingOrder, savePendingOrder } from '../../core/pending-order';
 import { StoreApi } from '../../core/store-api';
 import { Brand } from '../../shared/brand';
 import { BrlPipe } from '../../shared/brl-pipe';
+import { CoinsPipe } from '../../shared/coins-pipe';
 
 const POLL_INTERVAL_MS = 3000;
 
 @Component({
   selector: 'app-order-page',
-  imports: [Brand, BrlPipe, RouterLink],
+  imports: [Brand, BrlPipe, CoinsPipe, RouterLink],
   templateUrl: './order-page.html',
   styleUrl: './order-page.css',
 })

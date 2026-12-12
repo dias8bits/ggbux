@@ -2,6 +2,14 @@ export type OrderStatus = 'PENDING' | 'PAID' | 'DELIVERED' | 'EXPIRED' | 'NEEDS_
 
 export const ORDER_STATUSES: OrderStatus[] = ['PENDING', 'PAID', 'DELIVERED', 'EXPIRED', 'NEEDS_REFUND'];
 
+export const STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING: 'Aguardando Pix',
+  PAID: 'Pago, entregar',
+  DELIVERED: 'Entregue',
+  EXPIRED: 'Pix expirado',
+  NEEDS_REFUND: 'Reembolsar',
+};
+
 export interface Settings {
   open: boolean;
   stock: number;

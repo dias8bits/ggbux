@@ -4,7 +4,7 @@
   padding: 24px 16px 48px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .top {
@@ -13,34 +13,135 @@
   align-items: center;
 }
 
-.pending {
+.tools {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px;
-  background: var(--black);
-  color: var(--white);
-  font-size: 1.1rem;
-  font-weight: 600;
-  text-transform: uppercase;
+  gap: 8px;
 }
 
-.pending strong {
-  font-family: var(--condensed);
-  font-size: 2.6rem;
+.confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: -12px;
+  padding: 16px;
+  border: 2px solid var(--black);
+  border-top: 0;
+}
+
+.confirm p {
+  flex: 1 1 320px;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.error {
+  margin: 0;
+  font-weight: 600;
 }
 
 .status {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 24px;
+  padding: 16px;
+  border: 2px solid var(--black);
 }
 
-.status h2 {
+.state {
+  display: flex;
+  flex-direction: column;
+}
+
+.state h2 {
   font-size: 2rem;
 }
 
+.pending {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  background: var(--black);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.pending p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.pending strong {
+  font-family: var(--condensed);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pending .warn {
+  margin-left: auto;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.clear {
+  flex: 1;
+  margin: 0;
+  padding: 16px;
+  border: 2px dashed var(--black);
+  font-weight: 600;
+}
+
 .status button {
+  margin-left: auto;
   font-size: 1.1rem;
   padding: 14px 24px;
+}
+
+.settings {
+  border: 2px solid var(--black);
+}
+
+.settings summary {
+  padding: 16px;
+  font-family: var(--condensed);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.settings[open] summary {
+  border-bottom: 2px solid var(--black);
+}
+
+.settings app-settings-form {
+  display: block;
+  padding: 16px;
+}
+
+.message {
+  margin: 16px 16px 0;
+  color: var(--gray);
+}
+
+.message.error {
+  color: var(--black);
+}
+
+@media (max-width: 720px) {
+  .status {
+    flex-wrap: wrap;
+  }
+
+  .pending,
+  .clear {
+    order: 3;
+    flex-basis: 100%;
+  }
 }
