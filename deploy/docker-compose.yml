@@ -1,0 +1,66 @@
+name: shop
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - path: prod.env
+        format: raw
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+    entrypoint: ["sh", "-c", "POSTGRES_PASSWORD=\"$$DB_PASSWORD\" exec docker-entrypoint.sh postgres"]
+    volumes:
+      - shop-prod-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "shop", "-d", "shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: prod.env
+        format: raw
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/caddy.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      - api
+
+  tunnel-quick:
+    image: cloudflare/cloudflared:latest
+    profiles: [quick]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://caddy:80
+    depends_on:
+      - caddy
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [domain]
+    restart: unless-stopped
+    env_file:
+      - path: prod.env
+        format: raw
+    command: tunnel --no-autoupdate run
+    depends_on:
+      - caddy
+
+volumes:
+  shop-prod-db:

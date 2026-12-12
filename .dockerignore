@@ -1,0 +1,9 @@
+.git
+.claude
+.impeccable
+.env
+**/*.env
+**/node_modules
+**/dist
+**/.angular
+**/target

@@ -16,7 +16,7 @@
       @if (pendingOrder(); as pending) {
         <app-pending-banner [order]="pending" />
       }
-      <app-closed-screen [message]="closedMessage()" (retry)="load()" />
+      <app-closed-screen (retry)="load()" />
     }
     @case ('offline') {
       <app-closed-screen title="Sem conexão" message="Não conseguimos falar com a loja. Confira sua internet e tente de novo."
@@ -45,7 +45,7 @@
             <strong>{{ store.stock | coins }}</strong>
           </div>
           <div>
-            <span class="label">Por 1.000</span>
+            <span class="label">A cada 1.000</span>
             <strong>{{ store.priceCentsPerThousand | brl }}</strong>
           </div>
         </section>

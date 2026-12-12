@@ -1,5 +1,5 @@
 export const environment = {
-  apiUrl: '',
+  configUrl: null as string | null,
   storeName: 'Comprar',
   closedMessage: 'A loja está fechada no momento. Volte mais tarde!',
   storeTimeoutMs: 4000,

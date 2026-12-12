@@ -13,7 +13,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { retry, timer } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import { Order, Problem, StoreInfo } from '../../core/models';
 import { clearPendingOrder, readPendingOrder, savePendingOrder } from '../../core/pending-order';
 import { StoreApi } from '../../core/store-api';
@@ -44,7 +43,6 @@ export class StorePage {
 
   protected readonly state = signal<State>('loading');
   protected readonly store = signal<StoreInfo | null>(null);
-  protected readonly closedMessage = signal(environment.closedMessage);
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
@@ -190,7 +188,6 @@ export class StorePage {
     const firstLoad = this.store() === null;
     this.store.set(store);
     if (!store.open) {
-      this.closedMessage.set(store.closedMessage || environment.closedMessage);
       this.state.set('closed');
       return;
     }
@@ -222,7 +219,6 @@ export class StorePage {
       this.state.set('offline');
       return;
     }
-    this.closedMessage.set(environment.closedMessage);
     this.state.set('closed');
   }
 
@@ -235,7 +231,6 @@ export class StorePage {
       return;
     }
     if (response.status === 0 || problem?.code === 'STORE_CLOSED') {
-      this.closedMessage.set(problem?.detail ?? environment.closedMessage);
       this.state.set('closed');
       return;
     }

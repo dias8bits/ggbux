@@ -3,11 +3,12 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CheckoutRequest, Order, StoreInfo } from './models';
+import { RUNTIME_CONFIG } from './runtime-config';
 
 @Injectable({ providedIn: 'root' })
 export class StoreApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/api`;
+  private readonly baseUrl = `${inject(RUNTIME_CONFIG).apiUrl}/api`;
 
   getStore(): Observable<StoreInfo> {
     return this.http.get<StoreInfo>(`${this.baseUrl}/store`).pipe(timeout(environment.storeTimeoutMs));
