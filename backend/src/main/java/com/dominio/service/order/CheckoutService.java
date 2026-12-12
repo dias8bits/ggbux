@@ -25,7 +25,7 @@ public class CheckoutService {
         var order = orderService.reserve(request, clientIp);
         try {
             var charge = pixGateway.createCharge(new PixChargeRequest(
-                    order.getId(), order.getAmountCents(), order.getEmail(), order.getQuantity() + ""));
+                    order.getId(), order.getAmountCents(), order.getEmail(), String.valueOf(order.getQuantity())));
             return orderService.attachPix(order.getId(), charge);
         } catch (RuntimeException e) {
             log.error("pix creation failed for order {}, releasing stock", order.getId());
