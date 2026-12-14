@@ -46,15 +46,20 @@ if ($tunnel -eq 'quick') {
     if (-not $url) { throw 'Não achei a URL do túnel. Veja: docker compose logs tunnel-quick' }
 
     $config = Join-Path $Repo 'frontend\projects\store\public\config.json'
+    $branch = (& git -C $Repo rev-parse --abbrev-ref HEAD).Trim()
+    & git -C $Repo fetch -q origin master
+    $ahead = [int](& git -C $Repo rev-list --count origin/master..HEAD)
+    $publish = $branch -eq 'master' -and $ahead -eq 0
+    if ($publish) {
+        & git -C $Repo merge -q --ff-only origin/master
+        if ($LASTEXITCODE -ne 0) { throw 'Não consegui atualizar o master com o origin/master. Veja: git status' }
+    }
     $current = (Get-Content $config -Raw | ConvertFrom-Json).apiUrl
     if ($current -eq $url) {
         Write-Host "A loja já aponta para $url"
     } else {
         [IO.File]::WriteAllText($config, "{`n  `"apiUrl`": `"$url`"`n}`n")
-        $branch = (& git -C $Repo rev-parse --abbrev-ref HEAD).Trim()
-        & git -C $Repo fetch -q origin master
-        $ahead = [int](& git -C $Repo rev-list --count origin/master..HEAD)
-        if ($branch -ne 'master' -or $ahead -gt 0) {
+        if (-not $publish) {
             Write-Host "config.json atualizado para $url, mas não publiquei: há commits locais não enviados ou você não está no master."
             Write-Host 'Faça o commit do config.json e o push quando estiver pronto.'
         } else {
