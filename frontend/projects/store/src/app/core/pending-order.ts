@@ -1,4 +1,4 @@
-const KEY = 'coinshop:pending-order';
+const KEY = 'ggbux:pending-order';
 const GRACE_MS = 2 * 60 * 1000;
 
 export interface PendingOrder {

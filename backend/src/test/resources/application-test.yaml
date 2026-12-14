@@ -16,4 +16,4 @@ app:
 
 logging:
   level:
-    com.dominio: info
+    com.ggbux: info

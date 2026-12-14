@@ -1,4 +1,4 @@
-# Shop
+# ggbux
 
 Loja de um único vendedor. O comprador escolhe a quantidade, paga com Pix (Stripe) e o vendedor entrega no jogo e marca o pedido como entregue no painel.
 

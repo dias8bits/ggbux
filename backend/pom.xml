@@ -10,11 +10,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.dominio</groupId>
+    <groupId>com.ggbux</groupId>
     <artifactId>backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>backend</name>
-    <description>Game coin shop API</description>
+    <description>ggbux API</description>
 
     <properties>
         <java.version>21</java.version>
