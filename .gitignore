@@ -1,3 +1,6 @@
 .env
 deploy/prod.env
 deploy/backups/
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json
